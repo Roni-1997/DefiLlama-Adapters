@@ -32,6 +32,7 @@ const DESTINATION_ADDRESS = 'AFQH2xQ6ZW3dSrunkm4atHPXh52J6885zfqapPsWdzZJ';
 const HELIUS_API_KEY = 'a3449e86-17ff-4aa6-aea5-7778b589b981';
 
 // Token mint addresses for common tokens
+// These are the actual Solana token mint addresses that DeFiLlama will use for price conversion
 const TOKEN_MINTS = {
   USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
   SOL: 'So11111111111111111111111111111111111111112',
@@ -44,6 +45,7 @@ const TOKEN_MINTS = {
 };
 
 // Vault configuration with base token info
+// Each vault is mapped to its actual token mint address for proper DeFiLlama integration
 const VAULT_CONFIG = {
   'CoHd9JpwfcA76XQGA4AYfnjvAtWKoBQ6eWBkFzR1A2ui': { name: 'hJLP 1x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
   'JCigGWJJRCPas7B9eUe2JgkyqQjGxMKkvZcJ7VQaNBqx': { name: 'hJLP 2x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
@@ -186,13 +188,14 @@ async function calculateGrossReturns() {
           returnsByVault[vaultAddress] = {
             name: vaultConfig.name,
             grossReturn,
-            baseToken: vaultConfig.baseToken,
+            baseToken: vaultConfig.baseToken, // Actual token mint address for DeFiLlama
             cumulativeReturn,
             avgTVL,
             grossPNL,
             dataPoints: filteredSnapshots.length
           };
 
+          // Group returns by actual token mint address for DeFiLlama integration
           if (!returnsByToken[vaultConfig.baseToken]) {
             returnsByToken[vaultConfig.baseToken] = 0;
           }
@@ -365,12 +368,13 @@ const fetch = async (options) => {
     const grossReturns = await calculateGrossReturns();
     
     // Add fees to DeFiLlama balances
-    // We'll use USDC as the primary fee token for now
+    // We use actual token mint addresses - DeFiLlama will handle price conversion to USD
     if (vaultFees.feesByToken[TOKEN_MINTS.USDC]) {
       dailyFees.add(TOKEN_MINTS.USDC, vaultFees.feesByToken[TOKEN_MINTS.USDC]);
     }
     
     // Add other tokens if they exist
+    // Each token is added with its actual mint address for proper DeFiLlama integration
     for (const [mint, amount] of Object.entries(vaultFees.feesByToken)) {
       if (mint !== TOKEN_MINTS.USDC) {
         dailyFees.add(mint, amount);
@@ -381,6 +385,7 @@ const fetch = async (options) => {
     dailyRevenue.add(TOKEN_MINTS.USDC, vaultFees.feesByToken[TOKEN_MINTS.USDC] || 0);
     
     // Add gross returns (total value generated for depositors)
+    // Each vault's returns are added using the actual token mint address
     for (const [mint, amount] of Object.entries(grossReturns.returnsByToken)) {
       if (amount > 0) {
         dailyGrossReturns.add(mint, amount);
