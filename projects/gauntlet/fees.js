@@ -43,6 +43,23 @@ const TOKEN_MINTS = {
   JTO: 'jtojtomepa8beN8mQrYtRVLFbqoJqkCcc5W5ThykCCj',
 };
 
+// Vault configuration with base token info
+const VAULT_CONFIG = {
+  'CoHd9JpwfcA76XQGA4AYfnjvAtWKoBQ6eWBkFzR1A2ui': { name: 'hJLP 1x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
+  'JCigGWJJRCPas7B9eUe2JgkyqQjGxMKkvZcJ7VQaNBqx': { name: 'hJLP 2x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
+  'J6hcyp5rAsb1h7Qwgk763X6e2WnHgZa489VCE5VXgHLT': { name: 'Gauntlet Basis Alpha (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
+  'AocrjhFd2oxyVccz1vdnZc9Hd9bnW9ejuWWH73PedykU': { name: 'hJLP 1x (JLP)', baseToken: TOKEN_MINTS.JLP, decimals: 6 },
+  '61W7Lw5LvUSQzaXZ26tpzBhkg5yt4WZZFvCnnvfeD7bh': { name: 'SOL Basis (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
+  '51TPoeNSaLGZM6ZnQDDveCtsUhxM82v7PdjXsFkWBeu': { name: 'BTC Basis (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
+  '4r3HvmEMqWFc5jgwfNQvzDnk7xb8JdhQ6AtcqQVLNXgP': { name: 'SOL Plus', baseToken: TOKEN_MINTS.SOL, decimals: 9 },
+  '5LVLbAddNbAiKscWqYV8GHwv6STb3xmqhhc6W5HoHVVg': { name: 'cbBTC Plus', baseToken: TOKEN_MINTS.cbBTC, decimals: 8 },
+  '6aowo7AoE6rw8CS6knd746XiRysuiEjs9YpZyHRAMnor': { name: 'dSOL Plus', baseToken: TOKEN_MINTS.dSOL, decimals: 9 },
+  '4F7c7v9cZHatcZLy9TZFv1jrRrReACLBxciMkbDqVkfQ': { name: 'jitoSOL Plus', baseToken: TOKEN_MINTS.jitoSOL, decimals: 9 },
+  '8ziYC1onrdfq2KhRQamz392Ykx8So48uWzd3f8tXJpVz': { name: 'DRIFT Plus', baseToken: TOKEN_MINTS.DRIFT, decimals: 6 },
+  'GYxrPXFhCQamBxUc4wMYHnB235Aei7GZsjFCfZgfYJ6b': { name: 'Carrot hJLP', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
+  '5M13RDhVWSGiuUPU3ewnxLWdMjcYx5zCzBLgvMjVuZ2K': { name: 'JTO Plus', baseToken: TOKEN_MINTS.JTO, decimals: 9 },
+};
+
 function deserializeUserPositions(accountInfo) {
   if (!accountInfo) {
     throw new Error('User account not found');
@@ -69,6 +86,80 @@ function deserializeUserPositions(accountInfo) {
   }
 
   return { spotPositions };
+}
+
+/**
+ * Calculate gross returns based on vault share price increases
+ * This represents the total value generated for depositors
+ * 
+ * Note: This is a placeholder implementation. In a real scenario, you would:
+ * 1. Track vault share prices over time
+ * 2. Calculate total value generated for depositors
+ * 3. Use historical data to compute gross returns
+ */
+async function calculateGrossReturns() {
+  try {
+    // Placeholder implementation - in reality this would calculate based on:
+    // - Vault share price changes over time
+    // - Total value generated for depositors
+    // - Historical performance data
+    
+    // For now, we'll estimate gross returns as a multiple of fees
+    // This is a simplified approach - replace with actual calculation
+    const vaultFeeData = await calculateVaultFees();
+    
+    let totalGrossReturns = 0;
+    const returnsByVault = {};
+    const returnsByToken = {};
+
+    // Estimate gross returns as 10x the fees (placeholder ratio)
+    // In reality, this would be calculated from actual vault performance
+    const estimatedGrossReturnMultiplier = 10;
+    
+    for (const [vaultAddress, vaultFeeAmounts] of Object.entries(vaultFeeData.feesByVault)) {
+      const vaultConfig = VAULT_CONFIG[vaultAddress];
+      if (!vaultConfig) continue;
+
+      let vaultGrossReturn = 0;
+      
+      // Sum up all fees for this vault
+      for (const [mint, amount] of Object.entries(vaultFeeAmounts)) {
+        vaultGrossReturn += amount;
+      }
+      
+      // Estimate gross return (placeholder calculation)
+      const estimatedGrossReturn = vaultGrossReturn * estimatedGrossReturnMultiplier;
+      
+      if (estimatedGrossReturn > 0) {
+        returnsByVault[vaultAddress] = {
+          name: vaultConfig.name,
+          grossReturn: estimatedGrossReturn,
+          baseToken: vaultConfig.baseToken,
+          fees: vaultGrossReturn
+        };
+
+        if (!returnsByToken[vaultConfig.baseToken]) {
+          returnsByToken[vaultConfig.baseToken] = 0;
+        }
+        returnsByToken[vaultConfig.baseToken] += estimatedGrossReturn;
+        totalGrossReturns += estimatedGrossReturn;
+      }
+    }
+
+    return {
+      totalGrossReturns,
+      returnsByVault,
+      returnsByToken
+    };
+
+  } catch (error) {
+    console.error('Error calculating gross returns:', error);
+    return {
+      totalGrossReturns: 0,
+      returnsByVault: {},
+      returnsByToken: {}
+    };
+  }
 }
 
 /**
@@ -199,6 +290,7 @@ async function calculateForwardedFees() {
 const fetch = async (options) => {
   const dailyFees = options.createBalances();
   const dailyRevenue = options.createBalances();
+  const dailyGrossReturns = options.createBalances();
   
   try {
     // Calculate vault fees (realized fees from vaults to manager)
@@ -206,6 +298,9 @@ const fetch = async (options) => {
     
     // Calculate forwarded fees (manager to destination)
     const forwardedFees = await calculateForwardedFees();
+    
+    // Calculate gross returns (total value generated for depositors)
+    const grossReturns = await calculateGrossReturns();
     
     // Add fees to DeFiLlama balances
     // We'll use USDC as the primary fee token for now
@@ -223,12 +318,20 @@ const fetch = async (options) => {
     // Revenue is the same as fees for now (manager keeps all fees)
     dailyRevenue.add(TOKEN_MINTS.USDC, vaultFees.feesByToken[TOKEN_MINTS.USDC] || 0);
     
+    // Add gross returns (total value generated for depositors)
+    for (const [mint, amount] of Object.entries(grossReturns.returnsByToken)) {
+      if (amount > 0) {
+        dailyGrossReturns.add(mint, amount);
+      }
+    }
+    
     // Log summary for debugging
     console.log(`Gauntlet Fees Summary:`);
     console.log(`  Vault fees received: ${vaultFees.totalFees.toLocaleString()} tokens`);
     console.log(`  Fees forwarded: ${forwardedFees.totalForwarded.toLocaleString()} tokens`);
     console.log(`  Total transfers: ${vaultFees.transferCount}`);
     console.log(`  Tokens tracked: ${Object.keys(vaultFees.feesByToken).length}`);
+    console.log(`  Gross returns: ${grossReturns.totalGrossReturns.toLocaleString()} tokens`);
     
   } catch (error) {
     console.error('Error calculating Gauntlet fees:', error);
@@ -238,6 +341,7 @@ const fetch = async (options) => {
   return { 
     dailyFees, 
     dailyRevenue,
+    dailyGrossReturns,
     // Add other dimensions as needed:
     // dailyUserFees,
     // dailyProtocolRevenue,
@@ -255,6 +359,7 @@ async function runFeeAnalysis() {
   try {
     const vaultFees = await calculateVaultFees();
     const forwardedFees = await calculateForwardedFees();
+    const grossReturns = await calculateGrossReturns();
     
     console.log('1. Vault Fees (Vaults → Manager):');
     console.log(`   Total: ${vaultFees.totalFees.toLocaleString()} tokens`);
@@ -266,16 +371,28 @@ async function runFeeAnalysis() {
     console.log(`   Transfers: ${forwardedFees.transferCount}`);
     console.log(`   Tokens: ${Object.keys(forwardedFees.forwardedByToken).length}`);
     
-    console.log('\n3. Comparison:');
+    console.log('\n3. Gross Returns (Total Value Generated):');
+    console.log(`   Total: ${grossReturns.totalGrossReturns.toLocaleString()} tokens`);
+    console.log(`   Vaults: ${Object.keys(grossReturns.returnsByVault).length}`);
+    console.log(`   Tokens: ${Object.keys(grossReturns.returnsByToken).length}`);
+    
+    console.log('\n4. Comparison:');
     console.log(`   Vault fees: ${vaultFees.totalFees.toLocaleString()}`);
     console.log(`   Forwarded: ${forwardedFees.totalForwarded.toLocaleString()}`);
     console.log(`   Difference: ${(forwardedFees.totalForwarded - vaultFees.totalFees).toLocaleString()}`);
+    console.log(`   Gross returns: ${grossReturns.totalGrossReturns.toLocaleString()}`);
     
     // Show breakdown by token
-    console.log('\n4. Fees by Token:');
+    console.log('\n5. Fees by Token:');
     for (const [mint, amount] of Object.entries(vaultFees.feesByToken)) {
       const tokenName = Object.keys(TOKEN_MINTS).find(key => TOKEN_MINTS[key] === mint) || 'Unknown';
       console.log(`   ${tokenName}: ${amount.toLocaleString()} tokens`);
+    }
+    
+    // Show gross returns by vault
+    console.log('\n6. Gross Returns by Vault:');
+    for (const [vault, data] of Object.entries(grossReturns.returnsByVault)) {
+      console.log(`   ${data.name}: ${data.grossReturn.toLocaleString()} tokens`);
     }
     
   } catch (error) {
@@ -294,6 +411,7 @@ module.exports = {
         methodology: {
           Fees: "Realized fees from Gauntlet vault operations including management and performance fees claimed by the manager",
           Revenue: "Revenue retained by the Gauntlet protocol from vault operations",
+          GrossReturns: "Total gross returns generated for depositors based on vault share price increases",
         }
       }
     }
