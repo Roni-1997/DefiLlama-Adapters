@@ -45,19 +45,19 @@ const TOKEN_MINTS = {
 
 // Vault configuration with base token info
 const VAULT_CONFIG = {
-  'CoHd9JpwfcA76XQGA4AYfnjvAtWKoBQ6eWBkFzR1A2ui': { name: 'hJLP 1x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
-  'JCigGWJJRCPas7B9eUe2JgkyqQjGxMKkvZcJ7VQaNBqx': { name: 'hJLP 2x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
-  'J6hcyp5rAsb1h7Qwgk763X6e2WnHgZa489VCE5VXgHLT': { name: 'Gauntlet Basis Alpha (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
-  'AocrjhFd2oxyVccz1vdnZc9Hd9bnW9ejuWWH73PedykU': { name: 'hJLP 1x (JLP)', baseToken: TOKEN_MINTS.JLP, decimals: 6 },
-  '61W7Lw5LvUSQzaXZ26tpzBhkg5yt4WZZFvCnnvfeD7bh': { name: 'SOL Basis (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
-  '51TPoeNSaLGZM6ZnQDDveCtsUhxM82v7PdjXsFkWBeu': { name: 'BTC Basis (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
-  '4r3HvmEMqWFc5jgwfNQvzDnk7xb8JdhQ6AtcqQVLNXgP': { name: 'SOL Plus', baseToken: TOKEN_MINTS.SOL, decimals: 9 },
-  '5LVLbAddNbAiKscWqYV8GHwv6STb3xmqhhc6W5HoHVVg': { name: 'cbBTC Plus', baseToken: TOKEN_MINTS.cbBTC, decimals: 8 },
-  '6aowo7AoE6rw8CS6knd746XiRysuiEjs9YpZyHRAMnor': { name: 'dSOL Plus', baseToken: TOKEN_MINTS.dSOL, decimals: 9 },
-  '4F7c7v9cZHatcZLy9TZFv1jrRrReACLBxciMkbDqVkfQ': { name: 'jitoSOL Plus', baseToken: TOKEN_MINTS.jitoSOL, decimals: 9 },
-  '8ziYC1onrdfq2KhRQamz392Ykx8So48uWzd3f8tXJpVz': { name: 'DRIFT Plus', baseToken: TOKEN_MINTS.DRIFT, decimals: 6 },
-  'GYxrPXFhCQamBxUc4wMYHnB235Aei7GZsjFCfZgfYJ6b': { name: 'Carrot hJLP', baseToken: TOKEN_MINTS.USDC, decimals: 6 },
-  '5M13RDhVWSGiuUPU3ewnxLWdMjcYx5zCzBLgvMjVuZ2K': { name: 'JTO Plus', baseToken: TOKEN_MINTS.JTO, decimals: 9 },
+  'CoHd9JpwfcA76XQGA4AYfnjvAtWKoBQ6eWBkFzR1A2ui': { name: 'hJLP 1x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
+  'JCigGWJJRCPas7B9eUe2JgkyqQjGxMKkvZcJ7VQaNBqx': { name: 'hJLP 2x (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
+  'J6hcyp5rAsb1h7Qwgk763X6e2WnHgZa489VCE5VXgHLT': { name: 'Gauntlet Basis Alpha (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
+  'AocrjhFd2oxyVccz1vdnZc9Hd9bnW9ejuWWH73PedykU': { name: 'hJLP 1x (JLP)', baseToken: TOKEN_MINTS.JLP, decimals: 6, use_share_price_quote: true },
+  '61W7Lw5LvUSQzaXZ26tpzBhkg5yt4WZZFvCnnvfeD7bh': { name: 'SOL Basis (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
+  '51TPoeNSaLGZM6ZnQDDveCtsUhxM82v7PdjXsFkWBeu': { name: 'BTC Basis (USDC)', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
+  '4r3HvmEMqWFc5jgwfNQvzDnk7xb8JdhQ6AtcqQVLNXgP': { name: 'SOL Plus', baseToken: TOKEN_MINTS.SOL, decimals: 9, use_share_price_quote: true },
+  '5LVLbAddNbAiKscWqYV8GHwv6STb3xmqhhc6W5HoHVVg': { name: 'cbBTC Plus', baseToken: TOKEN_MINTS.cbBTC, decimals: 8, use_share_price_quote: true },
+  '6aowo7AoE6rw8CS6knd746XiRysuiEjs9YpZyHRAMnor': { name: 'dSOL Plus', baseToken: TOKEN_MINTS.dSOL, decimals: 9, use_share_price_quote: true },
+  '4F7c7v9cZHatcZLy9TZFv1jrRrReACLBxciMkbDqVkfQ': { name: 'jitoSOL Plus', baseToken: TOKEN_MINTS.jitoSOL, decimals: 9, use_share_price_quote: true },
+  '8ziYC1onrdfq2KhRQamz392Ykx8So48uWzd3f8tXJpVz': { name: 'DRIFT Plus', baseToken: TOKEN_MINTS.DRIFT, decimals: 6, use_share_price_quote: true },
+  'GYxrPXFhCQamBxUc4wMYHnB235Aei7GZsjFCfZgfYJ6b': { name: 'Carrot hJLP', baseToken: TOKEN_MINTS.USDC, decimals: 6, use_share_price_quote: true },
+  '5M13RDhVWSGiuUPU3ewnxLWdMjcYx5zCzBLgvMjVuZ2K': { name: 'JTO Plus', baseToken: TOKEN_MINTS.JTO, decimals: 9, use_share_price_quote: true },
 };
 
 function deserializeUserPositions(accountInfo) {
@@ -92,57 +92,119 @@ function deserializeUserPositions(accountInfo) {
  * Calculate gross returns based on vault share price increases
  * This represents the total value generated for depositors
  * 
- * Note: This is a placeholder implementation. In a real scenario, you would:
- * 1. Track vault share prices over time
- * 2. Calculate total value generated for depositors
- * 3. Use historical data to compute gross returns
+ * Based on the Python implementation:
+ * - Track share prices over time
+ * - Calculate daily returns from share price changes
+ * - Compute gross PNL = Current Value - Total Deposits
+ * - Sum up all positive returns over the tracking period
  */
 async function calculateGrossReturns() {
   try {
-    // Placeholder implementation - in reality this would calculate based on:
-    // - Vault share price changes over time
-    // - Total value generated for depositors
-    // - Historical performance data
-    
-    // For now, we'll estimate gross returns as a multiple of fees
-    // This is a simplified approach - replace with actual calculation
-    const vaultFeeData = await calculateVaultFees();
-    
     let totalGrossReturns = 0;
     const returnsByVault = {};
     const returnsByToken = {};
 
-    // Estimate gross returns as 10x the fees (placeholder ratio)
-    // In reality, this would be calculated from actual vault performance
-    const estimatedGrossReturnMultiplier = 10;
-    
-    for (const [vaultAddress, vaultFeeAmounts] of Object.entries(vaultFeeData.feesByVault)) {
-      const vaultConfig = VAULT_CONFIG[vaultAddress];
-      if (!vaultConfig) continue;
+    // Fetch vault data from Drift API for each vault
+    for (const vaultAddress of VAULT_ADDRESSES) {
+      try {
+        const vaultConfig = VAULT_CONFIG[vaultAddress];
+        if (!vaultConfig) continue;
 
-      let vaultGrossReturn = 0;
-      
-      // Sum up all fees for this vault
-      for (const [mint, amount] of Object.entries(vaultFeeAmounts)) {
-        vaultGrossReturn += amount;
-      }
-      
-      // Estimate gross return (placeholder calculation)
-      const estimatedGrossReturn = vaultGrossReturn * estimatedGrossReturnMultiplier;
-      
-      if (estimatedGrossReturn > 0) {
-        returnsByVault[vaultAddress] = {
-          name: vaultConfig.name,
-          grossReturn: estimatedGrossReturn,
-          baseToken: vaultConfig.baseToken,
-          fees: vaultGrossReturn
-        };
-
-        if (!returnsByToken[vaultConfig.baseToken]) {
-          returnsByToken[vaultConfig.baseToken] = 0;
+        // Fetch vault snapshots from Drift API
+        const response = await axios.get(`https://app.drift.trade/api/vaults/vault-snapshots?vault=${vaultAddress}`);
+        
+        if (!response.data || !Array.isArray(response.data) || response.data.length === 0) {
+          console.log(`No data for vault ${vaultConfig.name}`);
+          continue;
         }
-        returnsByToken[vaultConfig.baseToken] += estimatedGrossReturn;
-        totalGrossReturns += estimatedGrossReturn;
+
+        const snapshots = response.data;
+        
+        // Sort by timestamp
+        snapshots.sort((a, b) => a.ts - b.ts);
+        
+        // Filter to only include data from 2024-01-01 onwards
+        const startTimestamp = 1704067200; // 2024-01-01
+        const filteredSnapshots = snapshots.filter(s => s.ts >= startTimestamp);
+        
+        if (filteredSnapshots.length < 2) {
+          console.log(`Insufficient data for vault ${vaultConfig.name}`);
+          continue;
+        }
+
+        // Calculate share prices and returns
+        let cumulativeReturn = 0;
+        let previousSharePrice = null;
+        let totalDeposits = 0;
+        let currentValue = 0;
+
+        for (let i = 0; i < filteredSnapshots.length; i++) {
+          const snapshot = filteredSnapshots[i];
+          
+          // Normalize values based on decimals
+          const quoteDecimals = 10**6; // USDC decimals
+          const baseDecimals = 10**vaultConfig.decimals;
+          
+          const totalAccountQuoteValue = snapshot.totalAccountQuoteValue / quoteDecimals;
+          const totalAccountBaseValue = snapshot.totalAccountBaseValue / baseDecimals;
+          const totalShares = snapshot.totalShares / baseDecimals;
+          const netDeposits = snapshot.netDeposits / baseDecimals;
+          
+          // Calculate share price
+          const sharePriceBase = totalAccountBaseValue / totalShares;
+          const oraclePrice = totalAccountQuoteValue / totalAccountBaseValue;
+          
+          // Use quote or base share price based on vault config
+          const sharePrice = vaultConfig.use_share_price_quote 
+            ? sharePriceBase * oraclePrice / (filteredSnapshots[0].oraclePrice || oraclePrice)
+            : sharePriceBase;
+
+          // Calculate daily return
+          if (previousSharePrice !== null && previousSharePrice > 0) {
+            const dailyReturn = (sharePrice - previousSharePrice) / previousSharePrice;
+            if (dailyReturn > 0) {
+              cumulativeReturn += dailyReturn;
+            }
+          }
+
+          previousSharePrice = sharePrice;
+          totalDeposits = netDeposits * oraclePrice;
+          currentValue = totalAccountQuoteValue;
+        }
+
+        // Calculate gross PNL (Current Value - Total Deposits)
+        const grossPNL = Math.max(0, currentValue - totalDeposits);
+        
+        // Alternative: Use cumulative return * average TVL
+        const avgTVL = filteredSnapshots.reduce((sum, s) => sum + (s.totalAccountQuoteValue / 10**6), 0) / filteredSnapshots.length;
+        const grossReturnFromReturns = Math.max(0, cumulativeReturn * avgTVL);
+
+        // Use the higher of the two methods
+        const grossReturn = Math.max(grossPNL, grossReturnFromReturns);
+
+        if (grossReturn > 0) {
+          returnsByVault[vaultAddress] = {
+            name: vaultConfig.name,
+            grossReturn,
+            baseToken: vaultConfig.baseToken,
+            cumulativeReturn,
+            avgTVL,
+            grossPNL,
+            dataPoints: filteredSnapshots.length
+          };
+
+          if (!returnsByToken[vaultConfig.baseToken]) {
+            returnsByToken[vaultConfig.baseToken] = 0;
+          }
+          returnsByToken[vaultConfig.baseToken] += grossReturn;
+          totalGrossReturns += grossReturn;
+        }
+
+        console.log(`Vault ${vaultConfig.name}: ${grossReturn.toLocaleString()} tokens (${(cumulativeReturn * 100).toFixed(2)}% return)`);
+
+      } catch (error) {
+        console.log(`Error fetching vault ${vaultAddress}:`, error.message);
+        continue;
       }
     }
 
