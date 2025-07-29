@@ -138,6 +138,7 @@ async function calculateGrossReturns() {
         let cumulativeReturn = 0;
         let previousSharePrice = null;
         let totalDeposits = 0;
+        let totalWithdraws = 0;
         let currentValue = 0;
 
         for (let i = 0; i < filteredSnapshots.length; i++) {
@@ -150,7 +151,10 @@ async function calculateGrossReturns() {
           const totalAccountQuoteValue = snapshot.totalAccountQuoteValue / quoteDecimals;
           const totalAccountBaseValue = snapshot.totalAccountBaseValue / baseDecimals;
           const totalShares = snapshot.totalShares / baseDecimals;
-          const netDeposits = snapshot.netDeposits / baseDecimals;
+          
+          // Use actual deposit/withdrawal data from API
+          const totalDepositsRaw = snapshot.totalDeposits / baseDecimals;
+          const totalWithdrawsRaw = snapshot.totalWithdraws / baseDecimals;
           
           // Calculate share price
           const sharePriceBase = totalAccountBaseValue / totalShares;
@@ -161,7 +165,7 @@ async function calculateGrossReturns() {
             ? sharePriceBase * oraclePrice / (filteredSnapshots[0].oraclePrice || oraclePrice)
             : sharePriceBase;
 
-          // Calculate daily return
+          // Calculate daily return from share price changes
           if (previousSharePrice !== null && previousSharePrice > 0) {
             const dailyReturn = (sharePrice - previousSharePrice) / previousSharePrice;
             if (dailyReturn > 0) {
@@ -170,19 +174,36 @@ async function calculateGrossReturns() {
           }
 
           previousSharePrice = sharePrice;
-          totalDeposits = netDeposits * oraclePrice;
+          
+          // Track deposits and withdrawals in quote value
+          totalDeposits = totalDepositsRaw * oraclePrice;
+          totalWithdraws = totalWithdrawsRaw * oraclePrice;
           currentValue = totalAccountQuoteValue;
         }
 
-        // Calculate gross PNL (Current Value - Total Deposits)
-        const grossPNL = Math.max(0, currentValue - totalDeposits);
+        // Calculate actual realized returns
+        // Gross PNL = Current Value - (Total Deposits - Total Withdrawals)
+        const netDeposits = totalDeposits - totalWithdraws;
+        const grossPNL = Math.max(0, currentValue - netDeposits);
         
-        // Alternative: Use cumulative return * average TVL
-        const avgTVL = filteredSnapshots.reduce((sum, s) => sum + (s.totalAccountQuoteValue / 10**6), 0) / filteredSnapshots.length;
-        const grossReturnFromReturns = Math.max(0, cumulativeReturn * avgTVL);
+        // Get manager fees for this vault (fees taken from depositors)
+        const vaultFees = await calculateVaultFees();
+        const managerFeesForVault = vaultFees.feesByVault[vaultAddress] || {};
+        const totalManagerFees = Object.values(managerFeesForVault).reduce((sum, amount) => sum + amount, 0);
+        
+        // Total value generated = (Current Value + Manager Fees) - Net Deposits
+        // This shows the complete value that was generated before fees were taken
+        const totalValueGenerated = (currentValue + totalManagerFees) - netDeposits;
+        
+        // Alternative: Calculate returns based on share price performance
+        // This accounts for the fact that share price changes reflect actual performance
+        const initialTVL = filteredSnapshots[0].totalAccountQuoteValue / 10**6;
+        const finalTVL = filteredSnapshots[filteredSnapshots.length - 1].totalAccountQuoteValue / 10**6;
+        const sharePriceReturn = (finalTVL - initialTVL) / initialTVL;
+        const grossReturnFromSharePrice = Math.max(0, sharePriceReturn * initialTVL);
 
-        // Use the higher of the two methods
-        const grossReturn = Math.max(grossPNL, grossReturnFromReturns);
+        // Use the complete picture: total value generated
+        const grossReturn = Math.max(0, totalValueGenerated);
 
         if (grossReturn > 0) {
           returnsByVault[vaultAddress] = {
@@ -190,8 +211,13 @@ async function calculateGrossReturns() {
             grossReturn,
             baseToken: vaultConfig.baseToken, // Actual token mint address for DeFiLlama
             cumulativeReturn,
-            avgTVL,
+            totalDeposits,
+            totalWithdraws,
+            netDeposits,
+            currentValue,
             grossPNL,
+            managerFees: totalManagerFees,
+            totalValueGenerated,
             dataPoints: filteredSnapshots.length
           };
 
@@ -203,7 +229,7 @@ async function calculateGrossReturns() {
           totalGrossReturns += grossReturn;
         }
 
-        console.log(`Vault ${vaultConfig.name}: ${grossReturn.toLocaleString()} tokens (${(cumulativeReturn * 100).toFixed(2)}% return)`);
+        console.log(`Vault ${vaultConfig.name}: ${grossReturn.toLocaleString()} tokens (Current: ${currentValue.toLocaleString()}, Manager Fees: ${totalManagerFees.toLocaleString()}, Net Deposits: ${netDeposits.toLocaleString()}, Total Generated: ${totalValueGenerated.toLocaleString()})`);
 
       } catch (error) {
         console.log(`Error fetching vault ${vaultAddress}:`, error.message);
