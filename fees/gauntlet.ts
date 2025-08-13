@@ -46,47 +46,68 @@ const VAULT_ADDRESSES = [
 
 async function calculateGrossReturns(options: FetchOptions): Promise<number> {
   let totalGrossReturns = 0;
+  
+
+  // Extract snapshot timestamp (supports 'ts' in seconds, or 'timestamp'/'createdAt')
+  const getSnapshotMs = (snapshot: any): number => {
+    const rawTs = snapshot?.ts ?? snapshot?.timestamp ?? snapshot?.createdAt ?? 0;
+    const numericTs = Number(rawTs);
+    if (!Number.isFinite(numericTs) || numericTs <= 0) return 0;
+    // If looks like seconds, convert to ms
+    return numericTs < 1e12 ? numericTs * 1000 : numericTs;
+  };
 
   for (const vaultAddress of VAULT_ADDRESSES) {
-    const response = await fetchURL(`https://app.drift.trade/api/vaults/vault-snapshots?vault=${vaultAddress}`);
+    const data = await fetchURL(`https://app.drift.trade/api/vaults/vault-snapshots?vault=${vaultAddress}`);
 
-    if (response.ok) {
-      const data = await response.json();
-
+    if (data) {
       if (data && Array.isArray(data) && data.length > 0) {
         // Get snapshots for the specified time period (daily calculation)
         const startTime = options.startTimestamp * 1000; // Convert to milliseconds
         const endTime = options.endTimestamp * 1000;
 
         // Sort snapshots by timestamp to ensure correct ordering
-        const sortedData = data.sort((a, b) => {
-          const timeA = new Date(a.timestamp || a.createdAt || 0).getTime();
-          const timeB = new Date(b.timestamp || b.createdAt || 0).getTime();
-          return timeA - timeB;
+        const sortedData = data.sort((a, b) => getSnapshotMs(a) - getSnapshotMs(b));
+
+        // Find snapshots within the specific time period for daily returns
+        const periodSnapshots = sortedData.filter(snapshot => {
+          const snapshotTime = getSnapshotMs(snapshot);
+          return snapshotTime >= startTime && snapshotTime <= endTime;
         });
 
-        // Find the closest snapshots to start and end times
-        let startSnapshot = null;
-        let endSnapshot = null;
+        // Select start/end snapshots: prefer two inside period, else nearest boundary within tolerance
+        const TOLERANCE_MS = 36 * 60 * 60 * 1000; // 36h
+        let startSnapshot: any;
+        let endSnapshot: any;
 
-        for (const snapshot of sortedData) {
-          const snapshotTime = new Date(snapshot.timestamp || snapshot.createdAt || 0).getTime();
-          if (snapshotTime <= startTime) {
-            startSnapshot = snapshot;
+        if (periodSnapshots.length >= 2) {
+          const periodSorted = periodSnapshots.sort((a, b) => getSnapshotMs(a) - getSnapshotMs(b));
+          startSnapshot = periodSorted[0];
+          endSnapshot = periodSorted[periodSorted.length - 1];
+        } else {
+          // latest <= startTime
+          for (let i = sortedData.length - 1; i >= 0; i--) {
+            const t = getSnapshotMs(sortedData[i]);
+            if (t <= startTime) { startSnapshot = sortedData[i]; break; }
           }
-          if (snapshotTime <= endTime) {
-            endSnapshot = snapshot;
+          // latest <= endTime
+          for (let i = sortedData.length - 1; i >= 0; i--) {
+            const t = getSnapshotMs(sortedData[i]);
+            if (t <= endTime) { endSnapshot = sortedData[i]; break; }
+          }
+          // try after end within tolerance
+          if (endSnapshot && startSnapshot && getSnapshotMs(startSnapshot) === getSnapshotMs(endSnapshot)) {
+            const afterEnd = sortedData.find(s => getSnapshotMs(s) > endTime && (getSnapshotMs(s) - endTime) <= TOLERANCE_MS);
+            if (afterEnd) endSnapshot = afterEnd;
+          }
+          // try before start within tolerance
+          if (!startSnapshot || (endSnapshot && getSnapshotMs(startSnapshot) === getSnapshotMs(endSnapshot))) {
+            const beforeStart = [...sortedData].reverse().find(s => getSnapshotMs(s) < startTime && (startTime - getSnapshotMs(s)) <= TOLERANCE_MS);
+            if (beforeStart) startSnapshot = beforeStart;
           }
         }
 
-        if (!startSnapshot && sortedData.length > 0) {
-          startSnapshot = sortedData[0];
-        }
-        if (!endSnapshot && sortedData.length > 0) {
-          endSnapshot = sortedData[sortedData.length - 1];
-        }
-
-        if (startSnapshot && endSnapshot && startSnapshot !== endSnapshot) {
+        if (startSnapshot && endSnapshot && getSnapshotMs(endSnapshot) !== getSnapshotMs(startSnapshot)) {
           const startValue = (startSnapshot.totalAccountQuoteValue || 0) / 1000000;
           const endValue = (endSnapshot.totalAccountQuoteValue || 0) / 1000000;
           const startNetDeposits = ((startSnapshot.totalDeposits || 0) - (startSnapshot.totalWithdraws || 0)) / 1000000;
@@ -100,6 +121,8 @@ async function calculateGrossReturns(options: FetchOptions): Promise<number> {
           const periodValueGenerated = periodReturns + periodManagerFees;
 
           totalGrossReturns += periodValueGenerated;
+        } else {
+          
         }
       }
     }
@@ -110,6 +133,8 @@ async function calculateGrossReturns(options: FetchOptions): Promise<number> {
 
 // Solana fetch function
 const fetchSolana = async (options: FetchOptions) => {
+  
+
   const dailyRevenue = options.createBalances();
 
   // Get manager fees from Dune SQL (using the working query)
@@ -127,6 +152,7 @@ const fetchSolana = async (options: FetchOptions) => {
     GROUP BY token_mint_address, symbol
     ORDER BY total_amount DESC
   `;
+  
   const managerFeesData = await queryDuneSql(options, managerFeesQuery);
 
   if (managerFeesData && managerFeesData.length > 0) {
@@ -142,6 +168,7 @@ const fetchSolana = async (options: FetchOptions) => {
   const dailySupplySideRevenue = options.createBalances()
 
   const grossReturns = await calculateGrossReturns(options);
+  
   dailyFees.addUSDValue(grossReturns);
   dailySupplySideRevenue.addUSDValue(grossReturns);
 
